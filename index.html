@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A demonstration of WCAG Operable principle focusing on keyboard navigation">
+    <title>Accessible Web Experience</title>
+    <style>
+        /* Reset and base styles */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --text-color: #2c3e50;
+            --light-bg: #ecf0f1;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--light-bg);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Background Animation */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+            background-attachment: fixed;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(60px);
+            opacity: 0;
+            animation: float 25s infinite ease-in-out;
+            will-change: transform, opacity;
+            mix-blend-mode: overlay;
+        }
+
+        /* Different particle types */
+        .particle.type1 {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .particle.type2 {
+            background: linear-gradient(45deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .particle.type3 {
+            background: linear-gradient(45deg, #a6c1ee 0%, #fbc2eb 100%);
+        }
+        
+        .particle.type4 {
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 100%);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.1;
+            }
+            50% {
+                transform: translate(15%, -10%) scale(1.2) rotate(180deg);
+                opacity: 0.2;
+            }
+            80% {
+                opacity: 0.1;
+            }
+            100% {
+                transform: translate(0, 0) scale(1) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Subtle pulse effect for the background */
+        @keyframes pulse {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* Skip link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-color);
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            transition: top 0.3s;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Focus styles */
+        :focus {
+            outline: 3px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        button:focus, a:focus, input:focus, select:focus, textarea:focus, [tabindex="0"]:focus {
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 0;
+            position: relative;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Navigation */
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        nav a:hover,
+        nav a:focus {
+            text-decoration: underline;
+        }
+
+        /* Main content */
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        section {
+            margin-bottom: 3rem;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin: 1.5rem 0 1rem;
+            color: var(--primary-color);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin: 1.25rem 0 0.75rem;
+            color: var(--primary-color);
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+        .btn:hover,
+        .btn:focus {
+            background-color: #2980b9;
+            text-decoration: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        /* Accordion */
+        .accordion-item {
+            margin-bottom: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            width: 100%;
+            padding: 1rem;
+            text-align: left;
+            background-color: var(--light-bg);
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-header:focus {
+            background-color: #d5dbde;
+        }
+
+        .accordion-header::after {
+            content: '▼';
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+        }
+
+        .accordion-header[aria-expanded="true"]::after {
+            transform: rotate(180deg);
+        }
+
+        .accordion-panel {
+            padding: 1rem;
+            border-top: 1px solid #ddd;
+            display: none;
+        }
+
+        .accordion-panel[aria-hidden="false"] {
+            display: block;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        /* Focus styles for form elements */
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav ul {
+                margin-top: 1rem;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            nav li {
+                margin: 0.5rem 0;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.75rem;
+            }
+        }
+
+        /* Focus visible polyfill fallback */
+        .js-focus-visible :focus:not(.focus-visible) {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="js-focus-visible">
+    <!-- Background Animation Elements -->
+    <div class="particles" id="particles-js"></div>
+    
+    <!-- Skip to main content link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header with navigation -->
+    <header>
+        <div class="header-container">
+            <h1>EduConnect Services</h1>
+            <nav aria-label="Main navigation">
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" tabindex="-1">
+        <!-- Hero section -->
+        <section id="home" aria-labelledby="home-heading">
+            <h2 id="home-heading">EduConnect: School Project</h2>
+            <p>An innovative online platform connecting students and educators through accessible technology solutions.</p>
+            
+            <!-- Interactive Element 1: Button that opens a modal -->
+            <button id="modal-trigger" class="btn" aria-haspopup="dialog">About This Project</button>
+            
+            <!-- Modal dialog -->
+            <div id="accessibility-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+                <div class="modal-content">
+                    <button id="close-modal" class="close-btn" aria-label="Close dialog">&times;</button>
+                    <h3 id="modal-title">About EduConnect</h3>
+                    <p>This school project demonstrates how to build an accessible educational platform. Key features include:</p>
+                    <ul>
+                        <li>Keyboard navigation for all interactive elements</li>
+                        <li>Screen reader compatible components</li>
+                        <li>Responsive design for all devices</li>
+                        <li>WCAG 2.1 compliant interface</li>
+                        <li>Focus management for better keyboard access</li>
+                    </ul>
+                    <p>This project was developed as part of our web accessibility course.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About section with accordion -->
+        <section id="about" aria-labelledby="about-heading">
+            <h2 id="about-heading">Project Overview</h2>
+            <p>EduConnect is a school project demonstrating accessible web development for educational technology.</p>
+            
+            <!-- Interactive Element 2: Accordion -->
+            <div class="accordion">
+                <div class="accordion-item">
+                    <h3>
+                        <button class="accordion-header" aria-expanded="false" aria-controls="panel1">
+                            Project Goals
+                            <span class="visually-hidden">(click to expand)</span>
+                        </button>
+                    </h3>
+                    <div id="panel1" class="accordion-panel" aria-hidden="true">
+                        <p>Our primary objective is to create an accessible learning platform that demonstrates WCAG 2.1 compliance while providing a seamless experience for all users, including those using assistive technologies.</p>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h3>
+                        <button class="accordion-header" aria-expanded="false" aria-controls="panel2">
+                            Technology Stack
+                            <span class="visually-hidden">(click to expand)</span>
+                        </button>
+                    </h3>
+                    <div id="panel2" class="accordion-panel" aria-hidden="true">
+                        <p>This project was built using:</p>
+                        <ul>
+                            <li>HTML5 for semantic structure</li>
+                            <li>CSS3 for responsive design</li>
+                            <li>Vanilla JavaScript for interactivity</li>
+                            <li>WCAG 2.1 accessibility guidelines</li>
+                            <li>ARIA for enhanced accessibility</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h3>
+                        <button class="accordion-header" aria-expanded="false" aria-controls="panel3">
+                            Learning Outcomes
+                            <span class="visually-hidden">(click to expand)</span>
+                        </button>
+                    </h3>
+                    <div id="panel3" class="accordion-panel" aria-hidden="true">
+                        <p>Through this project, we've learned:</p>
+                        <ul>
+                            <li>Implementing keyboard navigation</li>
+                            <li>Creating accessible interactive components</li>
+                            <li>Designing with color contrast in mind</li>
+                            <li>Testing with screen readers</li>
+                            <li>Following web accessibility best practices</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features section -->
+        <section id="services" aria-labelledby="services-heading">
+            <h2 id="services-heading">Key Features</h2>
+            <p>Explore the accessible components we've implemented in this project.</p>
+            
+            <!-- Tab panel component -->
+            <div class="tab-panel">
+                <div role="tablist" aria-label="Project Features">
+                    <button role="tab" aria-selected="true" aria-controls="keyboard-tab" id="keyboard">Keyboard Navigation</button>
+                    <button role="tab" aria-selected="false" aria-controls="aria-tab" id="aria" tabindex="-1">ARIA Components</button>
+                    <button role="tab" aria-selected="false" aria-controls="responsive-tab" id="responsive" tabindex="-1">Responsive Design</button>
+                </div>
+                
+                <div id="keyboard-tab" role="tabpanel" aria-labelledby="keyboard">
+                    <h3>Keyboard Navigation</h3>
+                    <p>All interactive elements can be accessed using only the keyboard. Try tabbing through the page to see the focus indicators.</p>
+                    <ul>
+                        <li>Tab through all interactive elements</li>
+                        <li>Use Enter/Space to activate buttons</li>
+                        <li>Arrow keys for radio buttons and sliders</li>
+                        <li>Escape to close modals</li>
+                    </ul>
+                </div>
+                
+                <div id="aria-tab" role="tabpanel" aria-labelledby="aria" hidden>
+                    <h3>ARIA Components</h3>
+                    <p>This project includes several ARIA components for better accessibility:</p>
+                    <ul>
+                        <li>Modal dialog with focus trapping</li>
+                        <li>Tab panel with proper keyboard controls</li>
+                        <li>Accordion with expanded/collapsed states</li>
+                        <li>Form with proper labels and error handling</li>
+                    </ul>
+                </div>
+                
+                <div id="responsive-tab" role="tabpanel" aria-labelledby="responsive" hidden>
+                    <h3>Responsive Design</h3>
+                    <p>The layout adapts to different screen sizes while maintaining accessibility:</p>
+                    <ul>
+                        <li>Fluid grids and flexible images</li>
+                        <li>Readable text at all viewport sizes</li>
+                        <li>Touch targets that are easy to interact with</li>
+                        <li>Consistent navigation across devices</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Feedback Form -->
+        <section id="contact" aria-labelledby="contact-heading">
+            <h2 id="contact-heading">Project Feedback</h2>
+            <p>We'd love to hear your thoughts on our accessible web project. Your feedback helps us improve!</p>
+            
+            <!-- Interactive Element 3: Form -->
+            <form id="project-feedback-form">
+                <div class="form-group">
+                    <label for="name">Your Name (required)</label>
+                    <input type="text" id="name" name="name" required aria-required="true" placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address (required)</label>
+                    <input type="email" id="email" name="email" required aria-required="true" placeholder="your.email@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Your Role</label>
+                    <select id="role" name="role" aria-label="Select your role">
+                        <option value="">Select your role</option>
+                        <option value="student">Student</option>
+                        <option value="educator">Educator</option>
+                        <option value="developer">Developer</option>
+                        <option value="accessibility">Accessibility Professional</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <fieldset class="form-group">
+                    <legend>Rate the Accessibility (1-5)</legend>
+                    <div class="rating-options">
+                        <label>
+                            <input type="radio" name="rating" value="1" aria-label="1 star"> 1
+                        </label>
+                        <label>
+                            <input type="radio" name="rating" value="2" aria-label="2 stars"> 2
+                        </label>
+                        <label>
+                            <input type="radio" name="rating" value="3" aria-label="3 stars"> 3
+                        </label>
+                        <label>
+                            <input type="radio" name="rating" value="4" aria-label="4 stars"> 4
+                        </label>
+                        <label>
+                            <input type="radio" name="rating" value="5" aria-label="5 stars"> 5
+                        </label>
+                    </div>
+                </fieldset>
+                
+                <div class="form-group">
+                    <label for="feedback">Your Feedback (required)</label>
+                    <textarea id="feedback" name="feedback" rows="5" required aria-required="true" placeholder="Share your thoughts about this project..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="contact-me" value="yes">
+                        I'm interested in learning more about web accessibility
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn">Submit Feedback</button>
+            </form>
+        </section>
+    </main>
+
+
+    <script>
+        // Enhanced Particle Animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const particlesContainer = document.getElementById('particles-js');
+            const particleCount = 12; // Slightly reduced for better performance
+            const particleTypes = ['type1', 'type2', 'type3', 'type4'];
+            
+            // Create particles with staggered timing
+            for (let i = 0; i < particleCount; i++) {
+                setTimeout(() => {
+                    createParticle();
+                    // Create additional particles with delay for a wave effect
+                    if (i % 3 === 0) {
+                        setTimeout(createParticle, 500);
+                    }
+                }, i * 300);
+            }
+            
+            function createParticle() {
+                const particle = document.createElement('div');
+                const type = particleTypes[Math.floor(Math.random() * particleTypes.length)];
+                particle.className = `particle ${type}`;
+                
+                // Random size between 150px and 400px
+                const size = Math.random() * 250 + 150;
+                
+                // Random position (keep particles more centered)
+                const posX = Math.random() * 80 + 10;
+                const posY = Math.random() * 80 + 10;
+                
+                // Random animation duration between 20s and 40s
+                const duration = Math.random() * 20 + 20;
+                
+                // Random delay for animation
+                const delay = Math.random() * -40;
+                
+                // Random z-index for depth
+                const zIndex = Math.floor(Math.random() * 5);
+                
+                // Apply styles
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.zIndex = zIndex;
+                particle.style.opacity = 0;
+                
+                // Random blur and transform for more organic feel
+                const blur = Math.random() * 30 + 30;
+                particle.style.filter = `blur(${blur}px)`;
+                
+                // Add hover effect
+                particle.addEventListener('mouseenter', () => {
+                    particle.style.transform = 'scale(1.2)';
+                    particle.style.transition = 'transform 0.3s ease';
+                });
+                
+                particle.addEventListener('mouseleave', () => {
+                    particle.style.transform = 'scale(1)';
+                });
+                
+                // Add to container
+                particlesContainer.appendChild(particle);
+            }
+        });
+        
+        // Wait for the DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Modal functionality
+            const modal = document.getElementById('accessibility-modal');
+            const modalTrigger = document.getElementById('modal-trigger');
+            const closeButton = document.getElementById('close-modal');
+            let lastFocusedElement;
+
+            // Open modal
+            function openModal() {
+                lastFocusedElement = document.activeElement;
+                modal.hidden = false;
+                modal.setAttribute('aria-hidden', 'false');
+                closeButton.focus();
+                
+                // Trap focus inside modal
+                trapFocus(modal);
+            }
+
+            // Close modal
+            function closeModal() {
+                modal.hidden = true;
+                modal.setAttribute('aria-hidden', 'true');
+                if (lastFocusedElement) {
+                    lastFocusedElement.focus();
+                }
+                
+                // Remove focus trap
+                removeFocusTrap();
+            }
+
+            // Close modal when clicking outside content
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && !modal.hidden) {
+                    closeModal();
+                }
+            });
+
+            // Event listeners
+            modalTrigger.addEventListener('click', openModal);
+            closeButton.addEventListener('click', closeModal);
+
+            // Accordion functionality
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                    this.setAttribute('aria-expanded', !isExpanded);
+                    const panel = document.getElementById(this.getAttribute('aria-controls'));
+                    panel.setAttribute('aria-hidden', isExpanded);
+                    panel.style.display = isExpanded ? 'none' : 'block';
+                });
+                
+                // Add keyboard support for accordion
+                header.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+            });
+
+            // Tab panel functionality
+            const tabs = document.querySelectorAll('[role="tab"]');
+            const tabPanels = document.querySelectorAll('[role="tabpanel"]');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Deactivate all tabs
+                    tabs.forEach(t => {
+                        t.setAttribute('aria-selected', 'false');
+                        t.setAttribute('tabindex', '-1');
+                    });
+                    
+                    // Hide all panels
+                    tabPanels.forEach(panel => {
+                        panel.hidden = true;
+                    });
+                    
+                    // Activate clicked tab
+                    this.setAttribute('aria-selected', 'true');
+                    this.removeAttribute('tabindex');
+                    
+                    // Show corresponding panel
+                    const panelId = this.getAttribute('aria-controls');
+                    document.getElementById(panelId).hidden = false;
+                });
+                
+                // Add keyboard navigation for tabs
+                tab.addEventListener('keydown', function(e) {
+                    const key = e.key;
+                    
+                    if (key === 'ArrowRight' || key === 'ArrowLeft') {
+                        // Move focus to next/previous tab
+                        const currentIndex = Array.from(tabs).indexOf(this);
+                        let newIndex;
+                        
+                        if (key === 'ArrowRight') {
+                            newIndex = (currentIndex + 1) % tabs.length;
+                        } else {
+                            newIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+                        }
+                        
+                        tabs[newIndex].focus();
+                        tabs[newIndex].click();
+                        e.preventDefault();
+                    } else if (key === 'Home') {
+                        // Move to first tab
+                        tabs[0].focus();
+                        tabs[0].click();
+                        e.preventDefault();
+                    } else if (key === 'End') {
+                        // Move to last tab
+                        tabs[tabs.length - 1].focus();
+                        tabs[tabs.length - 1].click();
+                        e.preventDefault();
+                    }
+                });
+            });
+            
+            // Form validation
+            const contactForm = document.getElementById('contact-form');
+            if (contactForm) {
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    // In a real application, you would handle form submission here
+                    alert('Thank you for your message! (This is a demo - form not actually submitted)');
+                    this.reset();
+                });
+            }
+            
+            // Helper function to trap focus inside modal
+            function trapFocus(element) {
+                const focusableElements = element.querySelectorAll(
+                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                );
+                
+                const firstFocusable = focusableElements[0];
+                const lastFocusable = focusableElements[focusableElements.length - 1];
+                
+                function handleKeyDown(e) {
+                    if (e.key === 'Tab') {
+                        if (e.shiftKey) {
+                            if (document.activeElement === firstFocusable) {
+                                e.preventDefault();
+                                lastFocusable.focus();
+                            }
+                        } else {
+                            if (document.activeElement === lastFocusable) {
+                                e.preventDefault();
+                                firstFocusable.focus();
+                            }
+                        }
+                    }
+                }
+                
+                element.addEventListener('keydown', handleKeyDown);
+                
+                // Store the handler to remove it later
+                element._keydownHandler = handleKeyDown;
+            }
+            
+            // Helper function to remove focus trap
+            function removeFocusTrap() {
+                if (modal._keydownHandler) {
+                    modal.removeEventListener('keydown', modal._keydownHandler);
+                    delete modal._keydownHandler;
+                }
+            }
+            
+            // Initialize first tab as active
+            if (tabs.length > 0) {
+                tabs[0].click();
+            }
+            
+            // Add focus-visible class for better focus indication
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    document.body.classList.add('focus-visible');
+                }
+            });
+            
+            document.addEventListener('mousedown', function() {
+                document.body.classList.remove('focus-visible');
+            });
+        });
+    </script>
+</body>
+</html>
